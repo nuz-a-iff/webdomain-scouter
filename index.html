@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="description" content="Live RDAP ownership, availability and multi-registrar pricing for domain names." />
+  <title>DomainScout — Live RDAP Ownership, Availability &amp; Registrar Pricing</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/app.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge" crossorigin="anonymous"></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-lg focus:bg-indigo-600 focus:text-white">Skip to content</a>
+
+  <!-- Screen-reader status + toasts -->
+  <div id="srStatus" class="sr-only" role="status" aria-live="polite"></div>
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/20" aria-hidden="true">
+          <i data-lucide="globe" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">DomainScout</h1>
+          <p class="text-[11px] text-slate-400 leading-tight">Live RDAP ownership &bull; Availability &bull; Multi-registrar pricing</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnShareLink" type="button" aria-label="Copy a link to this search" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="link" class="w-3.5 h-3.5 text-indigo-300" aria-hidden="true"></i>
+          <span class="hidden sm:inline">Share</span>
+        </button>
+        <button id="btnOpenShortlist" type="button" aria-haspopup="dialog" aria-controls="shortlistModal" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="bookmark" class="w-3.5 h-3.5 text-amber-400" aria-hidden="true"></i>
+          <span>Shortlist</span>
+          <span id="shortlistBadge" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-semibold">0</span>
+        </button>
+        <button id="btnExportCsv" type="button" aria-label="Export results as CSV" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-cyan-400" aria-hidden="true"></i>
+          <span class="hidden sm:inline">Export CSV</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Search & Configuration Panel -->
+    <section class="glass-card rounded-2xl p-4 sm:p-6 shadow-xl space-y-4" aria-labelledby="searchHeading">
+      <h2 id="searchHeading" class="sr-only">Search</h2>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true"></span>
+            Live RDAP + DNS-over-HTTPS
+          </span>
+          <span class="text-xs text-slate-400 hidden sm:inline">Registry RDAP via the IANA bootstrap, cross-checked with DNS</span>
+        </div>
+
+        <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800" role="group" aria-label="Search mode">
+          <button id="modeSingleBtn" type="button" aria-pressed="true" class="px-3 py-1 rounded-md text-xs font-medium bg-indigo-600 text-white transition">Single / Brand</button>
+          <button id="modeBulkBtn" type="button" aria-pressed="false" class="px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition">Bulk List</button>
+        </div>
+      </div>
+
+      <!-- Single / Brand Mode -->
+      <form id="singleSearchForm" class="space-y-4" role="search">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+            <label for="domainInput" class="sr-only">Brand name or domain</label>
+            <input id="domainInput" type="text" autocomplete="off" spellcheck="false" placeholder="Brand name (e.g. novaflux, münchen) or domain (e.g. stripe.com)…" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+          </div>
+          <div class="flex gap-2">
+            <button id="btnCheckDomains" type="submit" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-lg shadow-indigo-600/25 transition">
+              <i data-lucide="radar" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Scan domains</span>
+            </button>
+            <button id="btnBrandVariants" type="button" aria-label="Scan brand variants (getX, Xhq, Xapp, .io, .ai, .dev)" title="Scan brand variants (getX, Xhq, Xapp, .io, .ai, .dev)" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition">
+              <i data-lucide="sparkles" class="w-4 h-4 text-amber-400" aria-hidden="true"></i>
+              <span class="hidden md:inline">Variants</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TLD Selector Chips -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="tldLabel" class="text-xs font-medium text-slate-400">Extensions to check when searching a brand keyword:</span>
+            <div class="flex items-center gap-2 text-xs">
+              <button id="btnSelectPopularTlds" type="button" class="text-indigo-400 hover:text-indigo-300 font-medium">Popular</button>
+              <span class="text-slate-600" aria-hidden="true">&bull;</span>
+              <button id="btnSelectAllTlds" type="button" class="text-indigo-400 hover:text-indigo-300 font-medium">All</button>
+              <span class="text-slate-600" aria-hidden="true">&bull;</span>
+              <button id="btnClearTlds" type="button" class="text-slate-400 hover:text-slate-300 font-medium">Clear</button>
+            </div>
+          </div>
+          <div id="tldChipsContainer" class="flex flex-wrap items-center gap-1.5" role="group" aria-labelledby="tldLabel"></div>
+          <div class="flex items-center gap-2 pt-1">
+            <label for="customTldInput" class="sr-only">Custom extension</label>
+            <input id="customTldInput" type="text" autocomplete="off" placeholder="Add custom TLD (e.g. .tech, .org.uk)" class="w-52 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+            <button id="btnAddCustomTld" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition">+ Add</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Bulk Mode -->
+      <form id="bulkSearchForm" class="hidden space-y-3">
+        <label for="bulkDomainInput" class="sr-only">Domains to scan, one per line</label>
+        <textarea id="bulkDomainInput" rows="4" spellcheck="false" placeholder="Paste domains (one per line or comma-separated, max 20):&#10;openai.com&#10;anthropic.ai&#10;lumina-cloud-demo.dev" class="w-full p-3.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"></textarea>
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-xs text-slate-400">Up to 20 domains per scan. Subdomains are reduced to the registrable domain.</span>
+          <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-lg shadow-indigo-600/25 transition">
+            <i data-lucide="layers" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Scan bulk list</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Quick Sample Presets -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-slate-400">Quick try:</span>
+          <button type="button" data-sample="github" class="sample-btn px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">github</button>
+          <button type="button" data-sample="stripe.com" class="sample-btn px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">stripe.com</button>
+          <button type="button" data-sample="lumina-scout-2026" class="sample-btn px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">lumina-scout-2026</button>
+          <button type="button" data-sample="cloudflare.com" class="sample-btn px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">cloudflare.com</button>
+        </div>
+        <label class="inline-flex items-center gap-2 text-slate-400 cursor-pointer select-none">
+          <input id="autoScanToggle" type="checkbox" class="rounded border-slate-600 bg-slate-900 text-indigo-500 focus:ring-indigo-500" />
+          Auto-scan a sample on page load
+        </label>
+      </div>
+    </section>
+
+    <!-- Summary KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Scan summary">
+      <div class="glass-card rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400 font-medium">Scanned</p>
+          <p id="kpiTotal" class="text-2xl font-bold text-white mt-0.5">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center text-slate-300" aria-hidden="true"><i data-lucide="activity" class="w-5 h-5"></i></div>
+      </div>
+      <div class="glass-card rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400 font-medium" title="Includes 'likely available' results">Available (incl. likely)</p>
+          <p id="kpiAvailable" class="text-2xl font-bold text-emerald-400 mt-0.5">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400" aria-hidden="true"><i data-lucide="check-circle-2" class="w-5 h-5"></i></div>
+      </div>
+      <div class="glass-card rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400 font-medium">Registered</p>
+          <p id="kpiRegistered" class="text-2xl font-bold text-rose-400 mt-0.5">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-rose-500/10 flex items-center justify-center text-rose-400" aria-hidden="true"><i data-lucide="lock" class="w-5 h-5"></i></div>
+      </div>
+      <div class="glass-card rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400 font-medium">Best available yr 1</p>
+          <p id="kpiBestPrice" class="text-2xl font-bold text-cyan-400 mt-0.5">—</p>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-cyan-500/10 flex items-center justify-center text-cyan-400" aria-hidden="true"><i data-lucide="tag" class="w-5 h-5"></i></div>
+      </div>
+    </section>
+
+    <!-- Results Filter & Controls -->
+    <section class="flex flex-wrap items-center justify-between gap-3" aria-label="Result filters">
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter results">
+        <button type="button" data-filter="all" aria-pressed="true" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white transition">All results</button>
+        <button type="button" data-filter="available" aria-pressed="false" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Available only</button>
+        <button type="button" data-filter="registered" aria-pressed="false" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Registered only</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <label for="termSelect" class="text-slate-400">Pricing term:</label>
+        <select id="termSelect" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+          <option value="1">1 year (initial)</option>
+          <option value="3">3 years (TCO)</option>
+          <option value="5" selected>5 years (TCO)</option>
+        </select>
+
+        <label for="sortPricingSelect" class="text-slate-400 ml-1">Sort registrars:</label>
+        <select id="sortPricingSelect" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+          <option value="tco">Lowest multi-year TCO</option>
+          <option value="yr1">Lowest year 1</option>
+          <option value="renew">Lowest renewal</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Domain Scan Results List -->
+    <section id="resultsContainer" class="space-y-3" aria-live="polite" aria-label="Scan results"></section>
+
+    <!-- Nearby & Similar Available Domains -->
+    <section id="nearbySection" class="glass-card rounded-2xl p-4 sm:p-6 space-y-4" aria-labelledby="nearbyHeading">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="nearbyHeading" class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="compass" class="w-5 h-5 text-emerald-400" aria-hidden="true"></i>
+            <span>Nearby &amp; similar domains</span>
+            <span id="nearbyStatusBadge" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">Ready</span>
+          </h2>
+          <p id="nearbySubtitle" class="text-xs text-slate-400 mt-0.5">Prefixes, suffixes, letter drops, plurals, number swaps and alternative extensions — plus a check for taken typo lookalikes.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-xs" role="group" aria-label="Filter nearby ideas">
+            <button type="button" data-nearby-filter="available" aria-pressed="true" class="nearby-filter-btn px-2.5 py-1 rounded-md font-medium bg-emerald-600 text-white transition">Available only</button>
+            <button type="button" data-nearby-filter="all" aria-pressed="false" class="nearby-filter-btn px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">All checked</button>
+            <button type="button" data-nearby-filter="lookalike" aria-pressed="false" class="nearby-filter-btn px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">Taken lookalikes</button>
+          </div>
+          <button id="btnMoreNearby" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-cyan-400" aria-hidden="true"></i>
+            <span>More ideas</span>
+          </button>
+          <button id="btnLookalikes" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition">
+            <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-rose-400" aria-hidden="true"></i>
+            <span>Lookalike check</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="nearbyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" aria-live="polite"></div>
+    </section>
+
+    <!-- Registrar Price Matrix & Chart -->
+    <section class="glass-card rounded-2xl p-4 sm:p-6 space-y-5" aria-labelledby="pricingHeading">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="pricingHeading" class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="bar-chart-3" class="w-5 h-5 text-indigo-400" aria-hidden="true"></i>
+            Registrar price matrix &amp; true cost comparison
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Standard non-premium USD rates from <code class="text-slate-300">data/prices.json</code>. Each row shows when it was last verified. Watch for year-1 promos — compare renewals.</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="matrixTldSelect" class="text-xs text-slate-400">Chart TLD:</label>
+          <select id="matrixTldSelect" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-medium text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"></select>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+        <div class="relative h-72 w-full">
+          <canvas id="pricingChart" role="img" aria-label="Registrar price chart"></canvas>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto scrollbar-thin rounded-xl border border-slate-800">
+        <table class="w-full text-left border-collapse text-xs">
+          <caption class="sr-only">Registrar prices by extension</caption>
+          <thead id="pricingMatrixHead"></thead>
+          <tbody id="pricingMatrixBody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Shortlist Modal -->
+  <div id="shortlistModal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="shortlistTitle" tabindex="-1">
+    <div class="glass-card rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl border border-slate-700">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="bookmark" class="w-5 h-5 text-amber-400" aria-hidden="true"></i>
+          <h2 id="shortlistTitle" class="text-base font-bold text-white">Shortlist &amp; expiry watch</h2>
+        </div>
+        <button id="btnCloseShortlist" type="button" aria-label="Close shortlist" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div id="shortlistContent" class="p-5 overflow-y-auto scrollbar-thin flex-1 space-y-2.5"></div>
+
+      <div class="px-5 py-3.5 border-t border-slate-800 bg-slate-900/60 rounded-b-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div id="shortlistTotals" class="text-slate-300 font-medium"></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnRecheckShortlist" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Re-check all</button>
+          <button id="btnIcsShortlist" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Export .ics</button>
+          <button id="btnCopyShortlist" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Copy list</button>
+          <button id="btnClearShortlist" type="button" class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 transition">Clear all</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 pb-8 text-[11px] text-slate-500">
+    Availability uses public RDAP (IANA bootstrap) and Google DNS-over-HTTPS from your browser. Results are cached in this tab for up to 24 hours. Prices are a static dataset; always confirm at checkout.
+  </footer>
+</body>
+</html>

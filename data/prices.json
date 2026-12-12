@@ -1,0 +1,153 @@
+{
+  "currency": "USD",
+  "registrars": [
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "short": "At-cost • CF DNS req.",
+      "tagline": "At-cost wholesale, free DNSSEC & privacy (requires Cloudflare nameservers)",
+      "searchUrl": "https://dash.cloudflare.com/?to=/:account/domains/register"
+    },
+    {
+      "id": "porkbun",
+      "name": "Porkbun",
+      "short": "Free privacy & SSL",
+      "tagline": "Near-cost, free WHOIS privacy, SSL & email forwarding",
+      "searchUrl": "https://porkbun.com/checkout/search?q={domain}"
+    },
+    {
+      "id": "spaceship",
+      "name": "Spaceship",
+      "short": "Low promo & renewal",
+      "tagline": "Aggressive year-1 promos, low renewals, free privacy",
+      "searchUrl": "https://www.spaceship.com/domain-search/?query={domain}"
+    },
+    {
+      "id": "namecheap",
+      "name": "Namecheap",
+      "short": "Free privacy",
+      "tagline": "Popular mainstream registrar, free lifetime privacy",
+      "searchUrl": "https://www.namecheap.com/domains/registration/results/?domain={domain}"
+    },
+    {
+      "id": "godaddy",
+      "name": "GoDaddy",
+      "short": "Standard retail",
+      "tagline": "Largest retail registrar, higher standard renewal rates",
+      "searchUrl": "https://www.godaddy.com/domainsearch/find?domainToCheck={domain}"
+    }
+  ],
+  "tlds": {
+    "com": {
+      "note": "Universal standard",
+      "lastVerified": null,
+      "prices": {
+        "cloudflare": { "yr1": 11.17, "renew": 11.17 },
+        "porkbun": { "yr1": 11.08, "renew": 11.08 },
+        "spaceship": { "yr1": 3.80, "renew": 10.88 },
+        "namecheap": { "yr1": 12.08, "renew": 15.98 },
+        "godaddy": { "yr1": null, "renew": 22.99 }
+      }
+    },
+    "net": {
+      "note": "Classic network TLD",
+      "lastVerified": null,
+      "prices": {
+        "cloudflare": { "yr1": 11.86, "renew": 11.86 },
+        "porkbun": { "yr1": null, "renew": null },
+        "spaceship": { "yr1": 4.98, "renew": 11.40 },
+        "namecheap": { "yr1": 12.68, "renew": 18.78 },
+        "godaddy": { "yr1": null, "renew": 24.99 }
+      }
+    },
+    "org": {
+      "note": "Non-profits & open source",
+      "lastVerified": null,
+      "prices": {
+        "cloudflare": { "yr1": 8.50, "renew": 11.20 },
+        "porkbun": { "yr1": null, "renew": null },
+        "spaceship": { "yr1": 3.44, "renew": 10.00 },
+        "namecheap": { "yr1": 8.48, "renew": 14.48 },
+        "godaddy": { "yr1": null, "renew": 23.99 }
+      }
+    },
+    "io": {
+      "note": "Tech & SaaS favorite",
+      "lastVerified": null,
+      "prices": {
+        "cloudflare": { "yr1": 32.00, "renew": 50.00 },
+        "porkbun": { "yr1": 28.12, "renew": 51.80 },
+        "spaceship": { "yr1": 14.98, "renew": null },
+        "namecheap": { "yr1": 29.98, "renew": 65.98 },
+        "godaddy": { "yr1": null, "renew": null }
+      }
+    },
+    "ai": {
+      "note": "2-yr min term (shown per year)",
+      "minYears": 2,
+      "lastVerified": null,
+      "prices": {
+        "cloudflare": { "yr1": 80.00, "renew": 80.00 },
+        "porkbun": { "yr1": 82.70, "renew": 82.70 },
+        "spaceship": { "yr1": 79.98, "renew": 79.98 },
+        "namecheap": { "yr1": 89.98, "renew": 89.98 },
+        "godaddy": { "yr1": null, "renew": null }
+      }
+    },
+    "dev": {
+      "note": "HTTPS required (Google)",
+      "lastVerified": null,
+      "prices": {
+        "cloudflare": { "yr1": 8.20, "renew": 12.20 },
+        "porkbun": { "yr1": null, "renew": null },
+        "spaceship": { "yr1": 6.44, "renew": null },
+        "namecheap": { "yr1": 10.98, "renew": 15.98 },
+        "godaddy": { "yr1": null, "renew": null }
+      }
+    },
+    "app": {
+      "note": "HTTPS required (Google)",
+      "lastVerified": null,
+      "prices": {
+        "cloudflare": { "yr1": 8.20, "renew": 14.20 },
+        "porkbun": { "yr1": 8.75, "renew": 14.21 },
+        "spaceship": { "yr1": null, "renew": null },
+        "namecheap": { "yr1": 10.98, "renew": 11.98 },
+        "godaddy": { "yr1": null, "renew": null }
+      }
+    },
+    "co": {
+      "note": "Startup / company short TLD",
+      "lastVerified": null,
+      "prices": {
+        "cloudflare": { "yr1": 30.00, "renew": 30.00 },
+        "porkbun": { "yr1": 15.76, "renew": 31.20 },
+        "spaceship": { "yr1": 2.07, "renew": 26.00 },
+        "namecheap": { "yr1": 19.98, "renew": 45.48 },
+        "godaddy": { "yr1": 17.99, "renew": 59.99 }
+      }
+    },
+    "xyz": {
+      "note": "Budget & Web3/dev",
+      "lastVerified": null,
+      "prices": {
+        "cloudflare": { "yr1": 13.50, "renew": 13.50 },
+        "porkbun": { "yr1": 2.04, "renew": 14.21 },
+        "spaceship": { "yr1": null, "renew": null },
+        "namecheap": { "yr1": null, "renew": null },
+        "godaddy": { "yr1": null, "renew": null }
+      }
+    },
+    "me": {
+      "note": "Personal & portfolio",
+      "lastVerified": null,
+      "prices": {
+        "cloudflare": { "yr1": 16.56, "renew": 16.56 },
+        "porkbun": { "yr1": null, "renew": null },
+        "spaceship": { "yr1": 1.68, "renew": 15.53 },
+        "namecheap": { "yr1": 10.98, "renew": 19.98 },
+        "godaddy": { "yr1": null, "renew": null }
+      }
+    }
+  }
+}

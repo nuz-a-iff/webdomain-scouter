@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  schedule:
+    # Weekly: fails when any prices.json entry passes its max age.
+    - cron: '0 6 * * 1'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Validate prices.json (schema + freshness)
+        run: npm run validate:prices -- --max-age-days 120
+
+      - name: SRI hashes match pinned CDN versions
+        run: npm run sri -- --check
+
+      - name: Built CSS is up to date
+        run: |
+          npm run build:css
+          git diff --exit-code css/app.css

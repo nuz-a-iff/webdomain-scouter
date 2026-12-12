@@ -1,0 +1,28 @@
+{
+  "objectClassName": "domain",
+  "ldhName": "EXAMPLE-SCOUT.COM",
+  "status": ["client delete prohibited", "clientTransferProhibited", "server update prohibited"],
+  "events": [
+    { "eventAction": "registration", "eventDate": "2007-10-09T18:20:50Z" },
+    { "eventAction": "expiration", "eventDate": "2027-10-09T18:20:50Z" },
+    { "eventAction": "last changed", "eventDate": "2024-09-07T09:18:27Z" }
+  ],
+  "nameservers": [
+    { "objectClassName": "nameserver", "ldhName": "DNS1.EXAMPLE-NS.NET" },
+    { "objectClassName": "nameserver", "ldhName": "DNS2.EXAMPLE-NS.NET." }
+  ],
+  "entities": [
+    {
+      "objectClassName": "entity",
+      "roles": ["registrar"],
+      "vcardArray": ["vcard", [["version", {}, "text", "4.0"], ["fn", {}, "text", "Example Registrar, Inc."]]],
+      "entities": [
+        {
+          "objectClassName": "entity",
+          "roles": ["registrant"],
+          "vcardArray": ["vcard", [["version", {}, "text", "4.0"], ["fn", {}, "text", "Jane Example"], ["org", {}, "text", "Example Scout LLC"]]]
+        }
+      ]
+    }
+  ]
+}
